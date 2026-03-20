@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Búsqueda de Máster — Marcos</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e0c;
+    --bg2: #1a1916;
+    --bg3: #232220;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0ede8;
+    --text2: #a09d97;
+    --text3: #6b6864;
+    --accent: #d4a847;
+    --accent2: #e8c77a;
+    --red: #c0544a;
+    --green: #5a9e6f;
+    --blue: #5a87b8;
+    --purple: #8b6bb8;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    min-height: 100vh;
+  }
+
+  /* LEFT PANEL */
+  .main {
+    padding: 2rem 2rem 4rem;
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+  }
+
+  .header {
+    margin-bottom: 2rem;
+  }
+
+  .header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.2rem;
+    font-weight: 400;
+    letter-spacing: -0.5px;
+    color: var(--text);
+    line-height: 1.15;
+  }
+
+  .header h1 em {
+    color: var(--accent);
+    font-style: italic;
+  }
+
+  .header p {
+    color: var(--text2);
+    font-size: 13px;
+    margin-top: 6px;
+  }
+
+  /* STATS */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+
+  .stat {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 4px;
+  }
+
+  .stat-val {
+    font-size: 22px;
+    font-family: 'DM Serif Display', serif;
+    font-weight: 400;
+    color: var(--accent2);
+  }
+
+  /* TOOLBAR */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .filters {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .filter-btn:hover { background: var(--bg3); color: var(--text); }
+  .filter-btn.active { background: var(--accent); border-color: var(--accent); color: #0f0e0c; font-weight: 500; }
+
+  .add-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 7px 16px;
+    background: var(--accent);
+    color: #0f0e0c;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-weight: 500;
+    transition: background 0.15s;
+    white-space: nowrap;
+  }
+
+  .add-btn:hover { background: var(--accent2); }
+
+  /* CARDS GRID */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+  }
+
+  .master-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.1rem;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    position: relative;
+  }
+
+  .master-card:hover { border-color: var(--border2); background: var(--bg3); }
+  .master-card.selected { border-color: var(--accent); }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .card-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.35;
+    flex: 1;
+  }
+
+  .estado-badge {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    white-space: nowrap;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .estado-investigando { background: rgba(90,135,184,0.2); color: #7ab4e8; }
+  .estado-interesado { background: rgba(212,168,71,0.18); color: var(--accent2); }
+  .estado-preseleccionado { background: rgba(90,158,111,0.2); color: #7ec995; }
+  .estado-descartado { background: rgba(192,84,74,0.18); color: #e07a72; }
+  .estado-solicitado { background: rgba(139,107,184,0.2); color: #b89de0; }
+
+  .card-inst {
+    font-size: 12px;
+    color: var(--text3);
+    margin-bottom: 8px;
+  }
+
+  .card-tags {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .tag {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: var(--bg3);
+    color: var(--text2);
+    border: 1px solid var(--border);
+  }
+
+  .card-fields {
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+  }
+
+  .card-field {
+    display: flex;
+    justify-content: space-between;
+    padding: 3px 0;
+    font-size: 12px;
+  }
+
+  .field-label { color: var(--text3); }
+  .field-val { color: var(--text2); font-weight: 400; }
+
+  .stars { color: var(--accent); font-size: 12px; letter-spacing: 1px; }
+  .stars-empty { color: var(--bg3); }
+
+  .card-notes {
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--text3);
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    line-height: 1.5;
+    font-style: italic;
+  }
+
+  .delete-btn {
+    position: absolute;
+    top: 8px;
+    right: 40px;
+    background: none;
+    border: none;
+    color: var(--text3);
+    cursor: pointer;
+    font-size: 14px;
+    opacity: 0;
+    transition: opacity 0.15s;
+    padding: 2px 4px;
+  }
+
+  .master-card:hover .delete-btn { opacity: 1; }
+  .delete-btn:hover { color: var(--red); }
+
+  .empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text3);
+  }
+
+  .empty-state p { font-size: 13px; margin-top: 8px; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 1rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 1.5rem;
+    transform: translateY(10px);
+    transition: transform 0.2s;
+  }
+
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem;
+    font-weight: 400;
+    margin-bottom: 1.25rem;
+    color: var(--text);
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .form-field.full { grid-column: 1 / -1; }
+
+  .form-field label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text3);
+  }
+
+  .form-field input,
+  .form-field select,
+  .form-field textarea {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .form-field input:focus,
+  .form-field select:focus,
+  .form-field textarea:focus {
+    border-color: var(--accent);
+  }
+
+  .form-field select option { background: var(--bg2); }
+
+  .form-field textarea { resize: vertical; min-height: 70px; line-height: 1.5; }
+
+  .checkbox-field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text2);
+    cursor: pointer;
+  }
+
+  .checkbox-field input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--accent); }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 1.25rem;
+  }
+
+  .btn-cancel {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 8px 16px;
+    background: transparent;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    color: var(--text2);
+    cursor: pointer;
+  }
+
+  .btn-cancel:hover { background: var(--bg3); }
+
+  .btn-save {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 8px 20px;
+    background: var(--accent);
+    border: none;
+    border-radius: var(--radius-sm);
+    color: #0f0e0c;
+    cursor: pointer;
+    font-weight: 500;
+  }
+
+  .btn-save:hover { background: var(--accent2); }
+
+  /* RIGHT PANEL — IA */
+  .ai-panel {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    height: 100vh;
+    position: sticky;
+    top: 0;
+  }
+
+  .ai-header {
+    padding: 1.5rem 1.25rem 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ai-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.1rem;
+    font-weight: 400;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ai-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    flex-shrink: 0;
+  }
+
+  .ai-hint {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+
+  .quick-prompts {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .quick-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    padding: 7px 10px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text2);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+    line-height: 1.4;
+  }
+
+  .quick-btn:hover { background: var(--bg3); color: var(--text); border-color: var(--border2); }
+
+  .messages-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scroll-behavior: smooth;
+  }
+
+  .msg {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .msg-role {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text3);
+  }
+
+  .msg-bubble {
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .msg.user .msg-bubble {
+    background: var(--bg3);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .msg.assistant .msg-bubble {
+    background: rgba(212,168,71,0.08);
+    color: var(--text);
+    border: 1px solid rgba(212,168,71,0.15);
+  }
+
+  .msg.assistant .msg-bubble strong { color: var(--accent2); font-weight: 500; }
+
+  .typing-indicator {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 10px 12px;
+    background: rgba(212,168,71,0.06);
+    border: 1px solid rgba(212,168,71,0.12);
+    border-radius: 8px;
+    width: fit-content;
+  }
+
+  .typing-dot {
+    width: 5px;
+    height: 5px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: bounce 1.2s infinite;
+    opacity: 0.6;
+  }
+
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-4px); }
+  }
+
+  .ai-input-area {
+    padding: 1rem 1.25rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+  }
+
+  .ai-input {
+    flex: 1;
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    outline: none;
+    resize: none;
+    height: 40px;
+    max-height: 120px;
+    overflow-y: auto;
+    transition: border-color 0.15s;
+    line-height: 1.5;
+  }
+
+  .ai-input:focus { border-color: var(--accent); }
+  .ai-input::placeholder { color: var(--text3); }
+
+  .send-btn {
+    width: 40px;
+    height: 40px;
+    background: var(--accent);
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+
+  .send-btn:hover { background: var(--accent2); }
+
+  .send-btn svg { fill: #0f0e0c; }
+
+  .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Welcome message */
+  .welcome {
+    padding: 12px;
+    background: var(--bg2);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.6;
+    margin-bottom: 4px;
+  }
+
+  .welcome strong { color: var(--accent2); font-weight: 500; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  @media (max-width: 768px) {
+    .layout { grid-template-columns: 1fr; }
+    .ai-panel { height: auto; position: static; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <!-- MAIN: Base de datos -->
+  <main class="main">
+    <div class="header">
+      <h1>Búsqueda de <em>Máster</em></h1>
+      <p>Marcos · Badajoz · Curso 2025–26</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Guardados</div>
+        <div class="stat-val" id="stat-total">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Preseleccionados</div>
+        <div class="stat-val" id="stat-pre">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Precio medio</div>
+        <div class="stat-val" id="stat-price">—</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Media puntuación</div>
+        <div class="stat-val" id="stat-stars">—</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="filters" id="filters">
+        <button class="filter-btn active" data-f="all">Todos</button>
+        <button class="filter-btn" data-f="Investigando">Investigando</button>
+        <button class="filter-btn" data-f="Interesado">Interesado</button>
+        <button class="filter-btn" data-f="Preseleccionado">Preseleccionado</button>
+        <button class="filter-btn" data-f="Descartado">Descartado</button>
+        <button class="filter-btn" data-f="Solicitado">Solicitado</button>
+      </div>
+      <button class="add-btn" onclick="openModal()">+ Añadir máster</button>
+    </div>
+
+    <div class="cards-grid" id="cards-grid"></div>
+  </main>
+
+  <!-- RIGHT: IA Panel -->
+  <aside class="ai-panel">
+    <div class="ai-header">
+      <h2><span class="ai-dot"></span> Asistente de Búsqueda</h2>
+      <p class="ai-hint">Analiza tus másteres guardados, compara opciones y te ayuda a decidir.</p>
+    </div>
+
+    <div class="quick-prompts" id="quick-prompts">
+      <button class="quick-btn" onclick="askQuick('¿Cuál de mis másteres guardados se adapta mejor a mi perfil?')">¿Cuál encaja mejor con mi perfil?</button>
+      <button class="quick-btn" onclick="askQuick('Compara los másteres que tengo guardados en precio, duración y compatibilidad con trabajo.')">Compara precio, duración y compatibilidad</button>
+      <button class="quick-btn" onclick="askQuick('¿Cuál de mis másteres tiene mejor relación calidad-precio según los datos que tengo?')">¿Cuál tiene mejor relación calidad-precio?</button>
+      <button class="quick-btn" onclick="askQuick('Dame recomendaciones para decidirme entre los másteres que estoy valorando.')">Ayúdame a decidirme</button>
+    </div>
+
+    <div class="messages-area" id="messages-area">
+      <div class="welcome">
+        Hola, <strong>Marcos</strong>. Soy tu asistente de búsqueda de máster. Añade programas a tu base de datos y pregúntame lo que quieras: comparativas, recomendaciones, pros y contras... Tengo en cuenta tu perfil (comunicación audiovisual + periodismo, quieres algo online compatible con trabajo desde Badajoz).
+      </div>
+    </div>
+
+    <div class="ai-input-area">
+      <textarea class="ai-input" id="ai-input" placeholder="Pregúntame algo sobre tus másteres..." rows="1"
+        onkeydown="handleKey(event)"></textarea>
+      <button class="send-btn" id="send-btn" onclick="sendMessage()">
+        <svg width="16" height="16" viewBox="0 0 16 16"><path d="M1 8L14 2L10 8L14 14L1 8Z"/></svg>
+      </button>
+    </div>
+  </aside>
+</div>
+
+<!-- MODAL: Añadir/Editar máster -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOverlay(event)">
+  <div class="modal">
+    <h2 id="modal-title">Añadir máster</h2>
+    <div class="form-grid">
+      <div class="form-field full">
+        <label>Nombre del máster *</label>
+        <input type="text" id="f-nombre" placeholder="Ej: Máster en Diseño Gráfico y Comunicación Visual">
+      </div>
+      <div class="form-field">
+        <label>Institución *</label>
+        <input type="text" id="f-institucion" placeholder="Ej: IEDGE Business School">
+      </div>
+      <div class="form-field">
+        <label>Estado</label>
+        <select id="f-estado">
+          <option>Investigando</option>
+          <option>Interesado</option>
+          <option>Preseleccionado</option>
+          <option>Solicitado</option>
+          <option>Descartado</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Área temática</label>
+        <input type="text" id="f-area" placeholder="Ej: Diseño Gráfico, UX/UI, Marketing">
+      </div>
+      <div class="form-field">
+        <label>Modalidad</label>
+        <select id="f-modalidad">
+          <option>Online</option>
+          <option>Híbrido</option>
+          <option>Presencial</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Precio total (€)</label>
+        <input type="number" id="f-precio" placeholder="4900">
+      </div>
+      <div class="form-field">
+        <label>Duración (meses)</label>
+        <input type="number" id="f-duracion" placeholder="12">
+      </div>
+      <div class="form-field">
+        <label>Fecha de inicio</label>
+        <input type="text" id="f-inicio" placeholder="Ej: Oct 2025">
+      </div>
+      <div class="form-field">
+        <label>Plazo inscripción</label>
+        <input type="text" id="f-plazo" placeholder="Ej: Sept 2025">
+      </div>
+      <div class="form-field">
+        <label>Titulación</label>
+        <select id="f-titulo">
+          <option>Título propio</option>
+          <option>Máster oficial (ECTS)</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>ECTS</label>
+        <input type="number" id="f-ects" placeholder="60">
+      </div>
+      <div class="form-field">
+        <label>Horas/semana estimadas</label>
+        <input type="number" id="f-horas" placeholder="8">
+      </div>
+      <div class="form-field">
+        <label>Mi puntuación</label>
+        <select id="f-puntuacion">
+          <option value="">Sin valorar</option>
+          <option value="1">★ (1/5)</option>
+          <option value="2">★★ (2/5)</option>
+          <option value="3">★★★ (3/5)</option>
+          <option value="4">★★★★ (4/5)</option>
+          <option value="5">★★★★★ (5/5)</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>URL</label>
+        <input type="url" id="f-url" placeholder="https://...">
+      </div>
+      <div class="form-field" style="justify-content: flex-end; gap: 14px; flex-direction: row; align-items: center;">
+        <label class="checkbox-field">
+          <input type="checkbox" id="f-trabajo"> Compatible con trabajo
+        </label>
+        <label class="checkbox-field">
+          <input type="checkbox" id="f-bolsa"> Bolsa de empleo
+        </label>
+      </div>
+      <div class="form-field full">
+        <label>Pros</label>
+        <textarea id="f-pros" placeholder="Qué me gusta o podría gustarme..."></textarea>
+      </div>
+      <div class="form-field full">
+        <label>Contras</label>
+        <textarea id="f-contras" placeholder="Dudas, inconvenientes o lo que me frena..."></textarea>
+      </div>
+      <div class="form-field full">
+        <label>Notas personales</label>
+        <textarea id="f-notas" placeholder="Recordatorios, cosas pendientes de preguntar, links extra..."></textarea>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-save" onclick="saveMaster()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'masters_v1';
+  let masters = [];
+  let editingId = null;
+  let activeFilter = 'all';
+  let isLoading = false;
+  let conversationHistory = [];
+
+  const SYSTEM_PROMPT = `Eres un asistente de búsqueda de máster para Marcos de la Concepción Carballo, estudiante de Comunicación Audiovisual y Periodismo en la Universidad de Extremadura (Badajoz), que termina la carrera en junio 2025. Quiere hacer un máster de cara a septiembre 2025 idealmente, online para poder quedarse en Extremadura/Badajoz. Su sueño es combinar el máster con un trabajo de su sector. Prefiere diseño gráfico sobre marketing porque complementa mejor su perfil audiovisual. Maneja herramientas como Adobe Suite (Premiere, After Effects, Photoshop, Illustrator), Canva, y tiene experiencia en agencia de marketing digital (FISHER, Badajoz). Responde siempre en español, de forma directa y cercana, sin ser excesivamente formal. Cuando Marcos pregunta por sus másteres, analiza los datos que se te proporcionan y da recomendaciones concretas y útiles. Sé honesto, no des respuestas genéricas. Máximo 250 palabras por respuesta salvo que haga falta más.`;
+
+  async function loadData() {
+    try {
+      const r = await window.storage.get(STORAGE_KEY);
+      if (r && r.value) masters = JSON.parse(r.value);
+    } catch(e) { masters = []; }
+    renderCards();
+    updateStats();
+  }
+
+  async function saveData() {
+    try {
+      await window.storage.set(STORAGE_KEY, JSON.stringify(masters));
+    } catch(e) {}
+  }
+
+  function getId() {
+    return Date.now().toString(36) + Math.random().toString(36).substr(2);
+  }
+
+  function openModal(id) {
+    editingId = id || null;
+    document.getElementById('modal-title').textContent = id ? 'Editar máster' : 'Añadir máster';
+    if (id) {
+      const m = masters.find(x => x.id === id);
+      if (m) populateForm(m);
+    } else {
+      clearForm();
+    }
+    document.getElementById('modal-overlay').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('open');
+    editingId = null;
+  }
+
+  function closeModalOverlay(e) {
+    if (e.target === document.getElementById('modal-overlay')) closeModal();
+  }
+
+  function clearForm() {
+    ['f-nombre','f-institucion','f-area','f-precio','f-duracion','f-inicio','f-plazo','f-ects','f-horas','f-url','f-pros','f-contras','f-notas'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('f-estado').value = 'Investigando';
+    document.getElementById('f-modalidad').value = 'Online';
+    document.getElementById('f-titulo').value = 'Título propio';
+    document.getElementById('f-puntuacion').value = '';
+    document.getElementById('f-trabajo').checked = false;
+    document.getElementById('f-bolsa').checked = false;
+  }
+
+  function populateForm(m) {
+    document.getElementById('f-nombre').value = m.nombre || '';
+    document.getElementById('f-institucion').value = m.institucion || '';
+    document.getElementById('f-estado').value = m.estado || 'Investigando';
+    document.getElementById('f-area').value = m.area || '';
+    document.getElementById('f-modalidad').value = m.modalidad || 'Online';
+    document.getElementById('f-precio').value = m.precio || '';
+    document.getElementById('f-duracion').value = m.duracion || '';
+    document.getElementById('f-inicio').value = m.inicio || '';
+    document.getElementById('f-plazo').value = m.plazo || '';
+    document.getElementById('f-titulo').value = m.titulo || 'Título propio';
+    document.getElementById('f-ects').value = m.ects || '';
+    document.getElementById('f-horas').value = m.horas || '';
+    document.getElementById('f-puntuacion').value = m.puntuacion || '';
+    document.getElementById('f-url').value = m.url || '';
+    document.getElementById('f-trabajo').checked = !!m.trabajo;
+    document.getElementById('f-bolsa').checked = !!m.bolsa;
+    document.getElementById('f-pros').value = m.pros || '';
+    document.getElementById('f-contras').value = m.contras || '';
+    document.getElementById('f-notas').value = m.notas || '';
+  }
+
+  function saveMaster() {
+    const nombre = document.getElementById('f-nombre').value.trim();
+    const institucion = document.getElementById('f-institucion').value.trim();
+    if (!nombre || !institucion) {
+      alert('El nombre y la institución son obligatorios.');
+      return;
+    }
+    const m = {
+      id: editingId || getId(),
+      nombre,
+      institucion,
+      estado: document.getElementById('f-estado').value,
+      area: document.getElementById('f-area').value.trim(),
+      modalidad: document.getElementById('f-modalidad').value,
+      precio: document.getElementById('f-precio').value ? parseInt(document.getElementById('f-precio').value) : null,
+      duracion: document.getElementById('f-duracion').value ? parseInt(document.getElementById('f-duracion').value) : null,
+      inicio: document.getElementById('f-inicio').value.trim(),
+      plazo: document.getElementById('f-plazo').value.trim(),
+      titulo: document.getElementById('f-titulo').value,
+      ects: document.getElementById('f-ects').value ? parseInt(document.getElementById('f-ects').value) : null,
+      horas: document.getElementById('f-horas').value ? parseInt(document.getElementById('f-horas').value) : null,
+      puntuacion: document.getElementById('f-puntuacion').value ? parseInt(document.getElementById('f-puntuacion').value) : null,
+      url: document.getElementById('f-url').value.trim(),
+      trabajo: document.getElementById('f-trabajo').checked,
+      bolsa: document.getElementById('f-bolsa').checked,
+      pros: document.getElementById('f-pros').value.trim(),
+      contras: document.getElementById('f-contras').value.trim(),
+      notas: document.getElementById('f-notas').value.trim(),
+      createdAt: editingId ? (masters.find(x=>x.id===editingId)||{}).createdAt || Date.now() : Date.now()
+    };
+
+    if (editingId) {
+      masters = masters.map(x => x.id === editingId ? m : x);
+    } else {
+      masters.unshift(m);
+    }
+
+    saveData();
+    renderCards();
+    updateStats();
+    closeModal();
+  }
+
+  function deleteMaster(id, e) {
+    e.stopPropagation();
+    if (confirm('¿Eliminar este máster?')) {
+      masters = masters.filter(x => x.id !== id);
+      saveData();
+      renderCards();
+      updateStats();
+    }
+  }
+
+  function starsHtml(n) {
+    if (!n) return '<span style="color:var(--text3);font-size:11px;">Sin valorar</span>';
+    let s = '';
+    for (let i=1;i<=5;i++) s += `<span class="${i<=n?'stars':'stars-empty'}">★</span>`;
+    return s;
+  }
+
+  function estadoClass(estado) {
+    const map = {
+      'Investigando': 'estado-investigando',
+      'Interesado': 'estado-interesado',
+      'Preseleccionado': 'estado-preseleccionado',
+      'Descartado': 'estado-descartado',
+      'Solicitado': 'estado-solicitado'
+    };
+    return map[estado] || 'estado-investigando';
+  }
+
+  function renderCards() {
+    const grid = document.getElementById('cards-grid');
+    const filtered = activeFilter === 'all' ? masters : masters.filter(m => m.estado === activeFilter);
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `<div class="empty-state">
+        <div style="font-size:2rem;opacity:0.3;">◎</div>
+        <p>${masters.length === 0 ? 'Todavía no has añadido ningún máster. Pulsa "+ Añadir máster" para empezar.' : 'No hay másteres con ese estado.'}</p>
+      </div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(m => `
+      <div class="master-card" onclick="openModal('${m.id}')">
+        <button class="delete-btn" onclick="deleteMaster('${m.id}', event)" title="Eliminar">✕</button>
+        <div class="card-header">
+          <div class="card-name">${m.nombre}</div>
+          <span class="estado-badge ${estadoClass(m.estado)}">${m.estado}</span>
+        </div>
+        <div class="card-inst">${m.institucion}${m.modalidad ? ' · ' + m.modalidad : ''}</div>
+        ${m.area ? `<div class="card-tags">${m.area.split(',').map(a=>`<span class="tag">${a.trim()}</span>`).join('')}</div>` : ''}
+        <div class="card-fields">
+          ${m.precio ? `<div class="card-field"><span class="field-label">Precio</span><span class="field-val">${m.precio.toLocaleString('es-ES')} €</span></div>` : ''}
+          ${m.duracion ? `<div class="card-field"><span class="field-label">Duración</span><span class="field-val">${m.duracion} meses</span></div>` : ''}
+          ${m.inicio ? `<div class="card-field"><span class="field-label">Inicio</span><span class="field-val">${m.inicio}</span></div>` : ''}
+          ${m.horas ? `<div class="card-field"><span class="field-label">Horas/semana</span><span class="field-val">~${m.horas}h</span></div>` : ''}
+          <div class="card-field"><span class="field-label">Compatible trabajo</span><span class="field-val">${m.trabajo ? '✓ Sí' : '✗ No'}</span></div>
+          <div class="card-field"><span class="field-label">Titulación</span><span class="field-val">${m.titulo || '—'}</span></div>
+          <div class="card-field"><span class="field-label">Mi puntuación</span><span class="field-val">${starsHtml(m.puntuacion)}</span></div>
+        </div>
+        ${m.notas ? `<div class="card-notes">${m.notas}</div>` : ''}
+      </div>
+    `).join('');
+  }
+
+  function updateStats() {
+    document.getElementById('stat-total').textContent = masters.length;
+    document.getElementById('stat-pre').textContent = masters.filter(m => m.estado === 'Preseleccionado').length;
+
+    const precios = masters.filter(m => m.precio).map(m => m.precio);
+    if (precios.length) {
+      const avg = Math.round(precios.reduce((a,b)=>a+b,0) / precios.length);
+      document.getElementById('stat-price').textContent = avg.toLocaleString('es-ES') + '€';
+    } else {
+      document.getElementById('stat-price').textContent = '—';
+    }
+
+    const puns = masters.filter(m => m.puntuacion).map(m => m.puntuacion);
+    if (puns.length) {
+      const avg = (puns.reduce((a,b)=>a+b,0)/puns.length).toFixed(1);
+      document.getElementById('stat-stars').textContent = avg + '/5';
+    } else {
+      document.getElementById('stat-stars').textContent = '—';
+    }
+  }
+
+  document.getElementById('filters').addEventListener('click', e => {
+    const btn = e.target.closest('.filter-btn');
+    if (!btn) return;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = btn.dataset.f;
+    renderCards();
+  });
+
+  // IA
+  function mastersContext() {
+    if (masters.length === 0) return 'El usuario todavía no tiene ningún máster guardado en su base de datos.';
+    return 'Másteres guardados en la base de datos del usuario:\n\n' + masters.map((m, i) => {
+      let lines = [`${i+1}. ${m.nombre} — ${m.institucion}`];
+      if (m.estado) lines.push(`   Estado: ${m.estado}`);
+      if (m.area) lines.push(`   Área: ${m.area}`);
+      if (m.modalidad) lines.push(`   Modalidad: ${m.modalidad}`);
+      if (m.precio) lines.push(`   Precio: ${m.precio}€`);
+      if (m.duracion) lines.push(`   Duración: ${m.duracion} meses`);
+      if (m.inicio) lines.push(`   Inicio: ${m.inicio}`);
+      if (m.horas) lines.push(`   Horas/semana: ~${m.horas}h`);
+      lines.push(`   Compatible con trabajo: ${m.trabajo ? 'Sí' : 'No'}`);
+      if (m.titulo) lines.push(`   Titulación: ${m.titulo}`);
+      if (m.ects) lines.push(`   ECTS: ${m.ects}`);
+      if (m.puntuacion) lines.push(`   Puntuación de Marcos: ${m.puntuacion}/5`);
+      if (m.pros) lines.push(`   Pros: ${m.pros}`);
+      if (m.contras) lines.push(`   Contras: ${m.contras}`);
+      if (m.notas) lines.push(`   Notas: ${m.notas}`);
+      return lines.join('\n');
+    }).join('\n\n');
+  }
+
+  function addMessage(role, text) {
+    const area = document.getElementById('messages-area');
+    const div = document.createElement('div');
+    div.className = `msg ${role}`;
+    div.innerHTML = `
+      <div class="msg-role">${role === 'user' ? 'Tú' : 'Asistente'}</div>
+      <div class="msg-bubble">${text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>')}</div>
+    `;
+    area.appendChild(div);
+    area.scrollTop = area.scrollHeight;
+  }
+
+  function showTyping() {
+    const area = document.getElementById('messages-area');
+    const div = document.createElement('div');
+    div.id = 'typing';
+    div.className = 'msg assistant';
+    div.innerHTML = `
+      <div class="msg-role">Asistente</div>
+      <div class="typing-indicator">
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+      </div>
+    `;
+    area.appendChild(div);
+    area.scrollTop = area.scrollHeight;
+  }
+
+  function hideTyping() {
+    const t = document.getElementById('typing');
+    if (t) t.remove();
+  }
+
+  async function sendMessage() {
+    const input = document.getElementById('ai-input');
+    const text = input.value.trim();
+    if (!text || isLoading) return;
+
+    input.value = '';
+    input.style.height = '40px';
+    isLoading = true;
+    document.getElementById('send-btn').disabled = true;
+
+    addMessage('user', text);
+    conversationHistory.push({ role: 'user', content: text });
+    showTyping();
+
+    const contextMsg = `[CONTEXTO ACTUALIZADO DE LA BASE DE DATOS]\n${mastersContext()}\n\n[PREGUNTA DE MARCOS]\n${text}`;
+
+    const messages = conversationHistory.length <= 2
+      ? [{ role: 'user', content: contextMsg }]
+      : [...conversationHistory.slice(0, -1).map((m, i) => i === 0
+          ? { role: 'user', content: `[CONTEXTO]\n${mastersContext()}\n\n${m.content}` }
+          : m
+        ), { role: 'user', content: contextMsg }];
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1000,
+          system: SYSTEM_PROMPT,
+          messages: [{ role: 'user', content: contextMsg }]
+        })
+      });
+
+      const data = await res.json();
+      const reply = data.content?.[0]?.text || 'No pude procesar la respuesta.';
+      hideTyping();
+      addMessage('assistant', reply);
+      conversationHistory.push({ role: 'assistant', content: reply });
+    } catch(e) {
+      hideTyping();
+      addMessage('assistant', 'Hubo un error al conectar con la IA. Intenta de nuevo.');
+    }
+
+    isLoading = false;
+    document.getElementById('send-btn').disabled = false;
+  }
+
+  function askQuick(text) {
+    document.getElementById('ai-input').value = text;
+    sendMessage();
+  }
+
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+    const ta = document.getElementById('ai-input');
+    ta.style.height = 'auto';
+    ta.style.height = Math.min(ta.scrollHeight, 120) + 'px';
+  }
+
+  loadData();
+</script>
+</body>
+</html>
